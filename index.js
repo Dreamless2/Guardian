@@ -4,7 +4,7 @@ import { sendTelegramText, telegramEnabled } from './telegram.js'
 import express from 'express'
 import pino from 'pino'
 
-const app = express();
+/*const app = express();
 const PORT = process.env.PORT || 9090;
 
 app.get('/', (req, res) => {
@@ -14,20 +14,49 @@ app.get('/', (req, res) => {
 app.listen(PORT, () => {
     console.log(`Server executing On port ${PORT}`);
 });
+*/
 
-
-const MSG = `BEM VINDO, {user}, AO "PAPO RETO GUITARS" (Cleiton Feijó)
+const GROUP_MESSAGES = {
+    '5521980517609-1635908014@g.us': `BEM VINDO, @{user}, AO *{group}*
 
 🚨 IMPORTANTE: LEIA A DESCRIÇÃO E AS REGRAS DO GRUPO! 🚨
 
 🚨 QUEM NÃO LÊ A *DESCRIÇÃO* NÃO SE IMPORTA COM AS *REGRAS*. É OBRIGAÇÃO DE CADA MEMBRO LER E ENTENDER O REGIMENTO. SUJEITO A *EXCLUSÃO IMEDIATA*, CASO FAÇA ALGO FORA DAS NORMAS. A EXCLUSÃO SERÁ SEM AVISO PRÉVIO! 🚨
 
-QUALQUER DÚVIDA, ACIONAR OS ADMINISTRADORES DO GRUPO: 41987249964 (Krav Maga Capão da Imbuia Instrutor Elinton Lemes) e 31999524189 (Tiago da Silva Pereira)`
+QUALQUER DÚVIDA, ACIONAR OS ADMINISTRADORES DO GRUPO: 41987249964 (Krav Maga Capão da Imbuia Instrutor Elinton Lemes), 31999524189 (Tiago da Silva Pereira), 21989790821 (Cleiton Feijó) 19981772938 e 21979375776`,
 
-const TARGETS = [
-    '120363411718564785@g.us', // Automation 
-    '120363424263007033@g.us', // CF HOTONE
-]
+    '120363425219682161@g.us': `BEM VINDO, @{user}, AO *{group}*
+
+🚨 IMPORTANTE: LEIA A DESCRIÇÃO E AS REGRAS DO GRUPO! 🚨
+
+🚨 QUEM NÃO LÊ A *DESCRIÇÃO* NÃO SE IMPORTA COM AS *REGRAS*. É OBRIGAÇÃO DE CADA MEMBRO LER E ENTENDER O REGIMENTO. SUJEITO A *EXCLUSÃO IMEDIATA*, CASO FAÇA ALGO FORA DAS NORMAS. A EXCLUSÃO SERÁ SEM AVISO PRÉVIO! 🚨
+
+QUALQUER DÚVIDA, ACIONAR OS ADMINISTRADORES DO GRUPO: 41987249964 (Krav Maga Capão da Imbuia Instrutor Elinton Lemes), 31999524189 (Tiago da Silva Pereira), 21989790821 (Cleiton Feijó)`,
+
+    '120363424263007033@g.us': `BEM VINDO, @{user}, AO *{group}*
+
+🚨 IMPORTANTE: LEIA A DESCRIÇÃO E AS REGRAS DO GRUPO! 🚨
+
+🚨 QUEM NÃO LÊ A *DESCRIÇÃO* NÃO SE IMPORTA COM AS *REGRAS*. É OBRIGAÇÃO DE CADA MEMBRO LER E ENTENDER O REGIMENTO. SUJEITO A *EXCLUSÃO IMEDIATA*, CASO FAÇA ALGO FORA DAS NORMAS. A EXCLUSÃO SERÁ SEM AVISO PRÉVIO! 🚨
+
+QUALQUER DÚVIDA, ACIONAR OS ADMINISTRADORES DO GRUPO: 41987249964 (Krav Maga Capão da Imbuia Instrutor Elinton Lemes), 31999524189 (Tiago da Silva Pereira) e 21989790821 (Cleiton Feijó)`,
+
+    '120363430774855401@g.us': `BEM VINDO, @{user}, AO *{group}*
+
+🚨 IMPORTANTE: LEIA A DESCRIÇÃO E AS REGRAS DO GRUPO! 🚨
+
+🚨 QUEM NÃO LÊ A *DESCRIÇÃO* NÃO SE IMPORTA COM AS *REGRAS*. É OBRIGAÇÃO DE CADA MEMBRO LER E ENTENDER O REGIMENTO. SUJEITO A *EXCLUSÃO IMEDIATA*, CASO FAÇA ALGO FORA DAS NORMAS. A EXCLUSÃO SERÁ SEM AVISO PRÉVIO! 🚨
+
+QUALQUER DÚVIDA, ACIONAR OS ADMINISTRADORES DO GRUPO: 41987249964 (Krav Maga Capão da Imbuia Instrutor Elinton Lemes), 21989790821 (Cleiton Feijó) e 11981923560`,
+
+    '120363430079392129@g.us': `BEM VINDO, @{user}, AO *{group}*
+
+🚨 IMPORTANTE: LEIA A DESCRIÇÃO E AS REGRAS DO GRUPO! 🚨
+
+🚨 QUEM NÃO LÊ A *DESCRIÇÃO* NÃO SE IMPORTA COM AS *REGRAS*. É OBRIGAÇÃO DE CADA MEMBRO LER E ENTENDER O REGIMENTO. SUJEITO A *EXCLUSÃO IMEDIATA*, CASO FAÇA ALGO FORA DAS NORMAS. A EXCLUSÃO SERÁ SEM AVISO PRÉVIO! 🚨
+
+QUALQUER DÚVIDA, ACIONAR OS ADMINISTRADORES DO GRUPO: 41987249964 (Krav Maga Capão da Imbuia Instrutor Elinton Lemes), 31999524189 (Tiago da Silva Pereira), 21989790821 (Cleiton Feijó)`
+}
 
 const RATE_LIMIT = 12000
 const cache = new Map()
@@ -125,7 +154,7 @@ async function main() {
             const { id, participants, action } = update
 
             if (!id.endsWith('@g.us')) return
-            if (!TARGETS.includes(id)) return
+            if (!GROUP_MESSAGES[id]) return
 
             const self = sock.user.id.split(':')[0]
 
@@ -171,7 +200,10 @@ async function main() {
 
                     await jitter()
 
-                    const text = MSG.replace('{user}', user)
+                    const text = GROUP_MESSAGES[id]
+                        .replaceAll('{user}', user)
+                        .replaceAll('{group}', groupName)
+
                     await sock.sendMessage(id, {
                         text,
                         mentions: [jid]
@@ -212,7 +244,5 @@ process.on('uncaughtException', (err) => {
     console.log(`[Uncaught Exception] ${formatError(err)}`)
     void notifyTelegramEvent('UNCAUGHT EXCEPTION', formatError(err))
 })
-
-
 
 main()
