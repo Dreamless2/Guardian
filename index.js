@@ -4,7 +4,7 @@ import { sendTelegramText, telegramEnabled } from './telegram.js'
 import express from 'express'
 import pino from 'pino'
 
-/*const app = express();
+const app = express();
 const PORT = process.env.PORT || 9090;
 
 app.get('/', (req, res) => {
@@ -14,7 +14,6 @@ app.get('/', (req, res) => {
 app.listen(PORT, () => {
     console.log(`Server executing On port ${PORT}`);
 });
-*/
 
 const GROUP_MESSAGES = {
     '5521980517609-1635908014@g.us': `BEM VINDO, @{user}, AO *{group}*
